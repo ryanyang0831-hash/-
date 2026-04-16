@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎮 游戏排班表</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0f1117;
+  --s1:       #161b27;
+  --s2:       #1c2233;
+  --s3:       #222a3f;
+  --s4:       #2a3450;
+  --border:   #2e3a52;
+  --border2:  #3a4a68;
+  --text:     #e8eaf6;
+  --dim:      #6b7a99;
+  --dim2:     #8a9abb;
+  --accent:   #5b7fff;
+  --accent2:  #7b9fff;
+  --glow:     rgba(91,127,255,0.18);
+  --green:    #34d97b;
+  --green2:   rgba(52,217,123,0.12);
+  --yellow:   #f5c842;
+  --yellow2:  rgba(245,200,66,0.12);
+  --red:      #f05c5c;
+  --gold:     #f5a623;
+  --r:        10px;
+  --r2:       14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% -10%, rgba(91,127,255,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 110%, rgba(52,217,123,0.05) 0%, transparent 60%);
+  color:var(--text);
+  font-family:'Noto Sans SC',sans-serif;
+  display:flex;flex-direction:column;
+}
+
+/* ══ HEADER ══ */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;
+  background:linear-gradient(135deg, var(--s1) 0%, #181f30 100%);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+  position:relative;
+}
+header::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:.3;
+}
+.hdr-left{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--accent),#3a5fd4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;box-shadow:0 0 12px var(--glow);
+}
+.hdr-titles h1{font-size:14px;font-weight:900;letter-spacing:.4px;color:var(--text)}
+.hdr-titles .wk{font-family:'Space Mono',monospace;font-size:10px;color:var(--dim);margin-top:1px}
+.hdr-right{display:flex;gap:8px;align-items:center}
+
+/* ══ BUTTONS ══ */
+.btn{
+  padding:7px 14px;border-radius:var(--r);border:none;cursor:pointer;
+  font-family:'Noto Sans SC',sans-serif;font-size:12px;font-weight:700;
+  transition:all .18s;
+}
+.btn-ghost{
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--border2);
+  color:var(--dim2);
+}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:var(--glow)}
+.btn-accent{
+  background:linear-gradient(135deg,var(--accent),#3a5fd4);
+  color:#fff;
+  box-shadow:0 2px 12px rgba(91,127,255,.35);
+}
+.btn-accent:hover{filter:brightness(1.12);box-shadow:0 4px 18px rgba(91,127,255,.45)}
+.btn-green{background:linear-gradient(135deg,#27ae72,#1e8f5a);color:#fff;box-shadow:0 2px 10px rgba(52,217,123,.25)}
+.btn-green:hover{filter:brightness(1.1)}
+.btn-danger{background:linear-gradient(135deg,#c0392b,#962d22);color:#fff}
+.btn-danger:hover{filter:brightness(1.15)}
+.btn-sm{padding:5px 11px;font-size:11px}
+
+/* ══ VIEW TOGGLE ══ */
+.view-toggle{
+  display:flex;
+  background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;padding:2px;gap:2px;
+}
+.vt-btn{
+  padding:4px 12px;background:transparent;border:none;border-radius:7px;
+  color:var(--dim);font-size:11px;font-weight:700;cursor:pointer;
+  font-family:'Noto Sans SC',sans-serif;transition:all .18s;
+}
+.vt-btn.active{
+  background:linear-gradient(135deg,var(--accent),#3a5fd4);
+  color:#fff;box-shadow:0 1px 8px rgba(91,127,255,.4);
+}
+
+/* ══ USER BAR ══ */
+#user-bar{
+  display:none;align-items:center;gap:10px;
+  padding:9px 16px;
+  background:linear-gradient(90deg,var(--s2),var(--s1));
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.cur-avatar{font-size:24px;line-height:1}
+.cur-info{flex:1;min-width:0}
+.cur-info strong{display:block;font-size:13px;font-weight:700}
+.cur-info span{font-size:10px;color:var(--dim)}
+.mode-btns{display:flex;gap:6px}
+.mode-btn{
+  padding:5px 10px;border-radius:20px;
+  border:1.5px solid var(--border2);
+  background:rgba(255,255,255,.03);
+  color:var(--dim);font-size:11px;cursor:pointer;
+  font-family:'Noto Sans SC',sans-serif;transition:all .15s;white-space:nowrap;font-weight:700;
+}
+.m-free{border-color:var(--green)!important;color:var(--green)!important;background:var(--green2)!important;box-shadow:0 0 8px rgba(52,217,123,.15)!important}
+.m-maybe{border-color:var(--yellow)!important;color:var(--yellow)!important;background:var(--yellow2)!important;box-shadow:0 0 8px rgba(245,200,66,.15)!important}
+
+/* ══ LEGEND ══ */
+#legend-bar{
+  display:none;flex-wrap:wrap;gap:8px 16px;
+  padding:8px 16px;
+  background:var(--s1);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--dim2)}
+.leg-em{font-size:15px;line-height:1}
+
+/* ══ APP BODY ══ */
+#app{flex:1;overflow:hidden;display:flex;flex-direction:column}
+
+/* ══ SCHEDULE VIEW ══ */
+#schedule-view{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.table-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:100%}
+
+thead th:first-child,tbody th{
+  position:sticky;left:0;z-index:5;
+  background:var(--s1);
+  width:48px;min-width:48px;
+}
+thead th{
+  position:sticky;top:0;z-index:4;
+  background:linear-gradient(180deg,var(--s2) 0%,var(--s1) 100%);
+  padding:8px 3px;font-size:11px;font-weight:700;color:var(--dim2);
+  border-bottom:1px solid var(--border);text-align:center;white-space:nowrap;
+  width:46px;min-width:46px;
+}
+thead th:first-child{z-index:10;background:var(--s1)}
+thead th.wknd{color:#f87171}
+tbody th{
+  padding:0 8px;font-family:'Space Mono',monospace;font-size:9px;
+  color:var(--dim);border-right:1px solid var(--border);
+  border-bottom:1px solid rgba(46,58,82,.5);
+  text-align:right;height:32px;font-weight:400;
+}
+tbody tr:nth-child(6n+1) th{color:var(--dim2);font-weight:700}
+
+td{
+  width:46px;min-width:46px;height:32px;
+  border-right:1px solid rgba(46,58,82,.4);
+  border-bottom:1px solid rgba(46,58,82,.4);
+  cursor:pointer;padding:1px;vertical-align:middle;text-align:center;
+  transition:background .1s;position:relative;
+}
+td:hover{background:rgba(91,127,255,.08)}
+td:active{background:rgba(91,127,255,.16)}
+
+.cell-inner{
+  display:flex;flex-wrap:wrap;gap:1px;
+  justify-content:center;align-items:center;
+  width:100%;height:100%;padding:2px;
+}
+.em{font-size:12px;line-height:1;transition:transform .12s;display:inline-block}
+.em.maybe{opacity:.28;filter:grayscale(.2)}
+td:hover .em{transform:scale(1.22)}
+
+/* ══ STATS VIEW ══ */
+#stats-view{
+  flex:1;overflow-y:auto;padding:16px;
+  display:none;-webkit-overflow-scrolling:touch;
+}
+.sec-title{
+  font-size:11px;font-weight:700;color:var(--dim);
+  text-transform:uppercase;letter-spacing:1.5px;
+  margin-bottom:12px;margin-top:22px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.sec-title:first-child{margin-top:0}
+
+.heat-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.heat-tbl{border-collapse:collapse;font-size:9px;width:100%}
+.heat-tbl th{
+  padding:5px 2px;font-family:'Space Mono',monospace;
+  color:var(--dim);font-weight:400;text-align:center;font-size:9px;
+  white-space:nowrap;min-width:32px;background:var(--s2);
+}
+.heat-tbl .rh{
+  text-align:right;padding-right:6px;
+  position:sticky;left:0;background:var(--s2);
+  z-index:2;width:36px;min-width:36px;border-right:1px solid var(--border);
+}
+.hcell{
+  width:32px;min-width:32px;height:20px;
+  text-align:center;font-family:'Space Mono',monospace;
+  font-size:9px;font-weight:700;cursor:default;
+}
+
+.rank-list{display:flex;flex-direction:column;gap:8px}
+.rank-card{
+  background:linear-gradient(135deg,var(--s2),var(--s1));
+  border-radius:var(--r2);padding:13px 16px;
+  display:flex;align-items:center;gap:14px;
+  border:1px solid var(--border);
+  transition:border-color .2s;
+}
+.rank-card:hover{border-color:var(--border2)}
+.rank-card.top1{border-color:rgba(245,166,35,.4);background:linear-gradient(135deg,#1e1c10,var(--s1))}
+.rank-num{
+  font-family:'Space Mono',monospace;font-size:18px;font-weight:700;
+  color:var(--dim);width:30px;text-align:center;flex-shrink:0;
+}
+.gold{color:var(--gold)}.silver{color:#94a3b8}.bronze{color:#b45309}
+.rank-info{flex:1;min-width:0}
+.rank-time{font-size:15px;font-weight:900;margin-bottom:3px}
+.rank-sub{font-size:11px;color:var(--dim)}
+.rank-right{display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.rank-em{font-size:18px;line-height:1}
+.rank-n{
+  font-family:'Space Mono',monospace;font-size:12px;
+  color:var(--accent2);font-weight:700;margin-left:4px;
+}
+
+/* ══ SELECT SCREEN ══ */
+#select-screen{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:28px 18px;overflow-y:auto;
+}
+.select-header{text-align:center;margin-bottom:28px}
+.select-header .icon{font-size:40px;margin-bottom:10px;display:block}
+.select-header h2{font-size:22px;font-weight:900;letter-spacing:.5px;margin-bottom:6px}
+.select-header p{font-size:12px;color:var(--dim)}
+
+.player-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;width:100%;max-width:380px;
+}
+.player-btn{
+  background:linear-gradient(145deg,var(--s2),var(--s3));
+  border:1.5px solid var(--border);border-radius:var(--r2);
+  padding:16px 8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  transition:all .18s;position:relative;overflow:hidden;
+}
+.player-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(91,127,255,.08),transparent);
+  opacity:0;transition:opacity .18s;
+}
+.player-btn:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px rgba(91,127,255,.2)}
+.player-btn:hover::before{opacity:1}
+.player-btn:active{transform:scale(.96)}
+.p-em{font-size:30px;line-height:1}
+.p-name{font-size:11px;font-weight:700;color:var(--text);text-align:center;word-break:break-all}
+.admin-link{
+  margin-top:24px;font-size:11px;color:var(--dim);cursor:pointer;
+  display:flex;align-items:center;gap:5px;
+  padding:7px 16px;border-radius:20px;
+  border:1px solid var(--border);background:rgba(255,255,255,.02);
+  transition:all .15s;
+}
+.admin-link:hover{color:var(--dim2);border-color:var(--border2)}
+
+/* ══ MODALS ══ */
+.modal-bg{
+  display:none;position:fixed;inset:0;
+  background:rgba(5,8,18,.82);backdrop-filter:blur(4px);
+  z-index:200;justify-content:center;align-items:flex-end;
+}
+.modal-bg.open{display:flex}
+.modal-center{align-items:center}
+
+.sheet{
+  background:linear-gradient(160deg,var(--s2),var(--s1));
+  border-radius:20px 20px 0 0;
+  border-top:1px solid var(--border2);
+  padding:24px 18px 40px;
+  width:100%;max-width:500px;max-height:90vh;overflow-y:auto;
+}
+.sheet::before{
+  content:'';display:block;width:36px;height:4px;
+  background:var(--border2);border-radius:2px;
+  margin:0 auto 20px;
+}
+.sheet h3{font-size:15px;font-weight:900;margin-bottom:18px;letter-spacing:.3px}
+
+.modal-box{
+  background:linear-gradient(160deg,var(--s2),var(--s1));
+  border-radius:18px;border:1px solid var(--border2);
+  padding:28px 22px;width:90%;max-width:340px;
+}
+.sheet-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+
+/* emoji input */
+.em-input-wrap{
+  position:relative;width:46px;height:46px;flex-shrink:0;
+}
+.em-display{
+  font-size:26px;line-height:46px;text-align:center;cursor:pointer;
+  background:var(--s3);border-radius:10px;
+  border:1.5px solid var(--border);width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .15s;
+}
+.em-display:hover{border-color:var(--accent)}
+.em-real-input{
+  position:absolute;inset:0;opacity:0;cursor:pointer;
+  font-size:26px;background:transparent;border:none;
+  width:100%;height:100%;text-align:center;
+}
+.em-real-input:focus{outline:none}
+.em-hint{
+  position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);
+  font-size:9px;color:var(--dim);white-space:nowrap;pointer-events:none;
+}
+
+.field{
+  flex:1;background:var(--s3);border:1.5px solid var(--border);
+  border-radius:var(--r);padding:10px 12px;color:var(--text);
+  font-family:'Noto Sans SC',sans-serif;font-size:13px;
+}
+.field:focus{outline:none;border-color:var(--accent);background:var(--s4)}
+.del-x{
+  background:transparent;border:none;color:var(--dim);cursor:pointer;
+  font-size:20px;padding:2px 8px;line-height:1;border-radius:6px;
+  transition:all .12s;
+}
+.del-x:hover{color:var(--red);background:rgba(240,92,92,.1)}
+.sheet-actions{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
+
+.pw-box{text-align:center}
+.pw-box h3{margin-bottom:14px;font-size:16px;font-weight:900}
+.pw-in{
+  width:100%;background:var(--s3);border:1.5px solid var(--border);
+  border-radius:var(--r);padding:12px;color:var(--text);
+  font-size:18px;text-align:center;letter-spacing:6px;margin-bottom:14px;
+}
+.pw-in:focus{outline:none;border-color:var(--accent)}
+.pw-btns{display:flex;gap:9px}.pw-btns .btn{flex:1}
+
+/* ══ TOAST ══ */
+#toast{
+  position:fixed;bottom:32px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:linear-gradient(135deg,var(--s2),var(--s3));
+  border:1px solid var(--border2);
+  color:var(--text);padding:10px 20px;border-radius:99px;
+  font-size:12px;font-weight:700;
+  opacity:0;pointer-events:none;transition:all .24s;z-index:999;
+  white-space:nowrap;box-shadow:0 4px 24px rgba(0,0,0,.4);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* scrollbar */
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+@media(min-width:600px){
+  .player-grid{grid-template-columns:repeat(4,1fr)}
+  td{width:54px;min-width:54px;height:34px}
+  .em{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <div class="logo-icon">🎮</div>
+    <div class="hdr-titles">
+      <h1>游戏排班表</h1>
+      <div class="wk" id="wk-label"></div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="view-toggle" id="view-toggle" style="display:none">
+      <button class="vt-btn active" onclick="switchView('schedule')">📅 排班</button>
+      <button class="vt-btn" onclick="switchView('stats')">📊 统计</button>
+    </div>
+    <button class="btn btn-ghost btn-sm" id="btn-switch" style="display:none" onclick="goSelect()">换人</button>
+    <button class="btn btn-ghost btn-sm" onclick="openPw()">管理</button>
+  </div>
+</header>
+
+<div id="app">
+
+  <!-- 选人界面 -->
+  <div id="select-screen">
+    <div class="select-header">
+      <span class="icon">👾</span>
+      <h2>你是谁？</h2>
+      <p>点击你的头像开始填写本周空闲时间</p>
+    </div>
+    <div class="player-grid" id="player-grid"></div>
+    <div class="admin-link" onclick="openPw()">⚙️ 管理员入口</div>
+  </div>
+
+  <!-- 排班表 -->
+  <div id="schedule-view" style="display:none">
+    <div id="user-bar">
+      <div class="cur-avatar" id="cur-em"></div>
+      <div class="cur-info">
+        <strong id="cur-name"></strong>
+        <span>点格子标记空闲 · 再点同状态可取消</span>
+      </div>
+      <div class="mode-btns">
+        <button class="mode-btn m-free" id="btn-free" onclick="setMode('free')">✅ 有空</button>
+        <button class="mode-btn" id="btn-maybe" onclick="setMode('maybe')">⚡ 不确定</button>
+      </div>
+    </div>
+    <div id="legend-bar"></div>
+    <div class="table-scroll">
+      <table id="grid">
+        <thead id="grid-head"></thead>
+        <tbody id="grid-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 统计视图 -->
+  <div id="stats-view" style="display:none"></div>
+
+</div>
+
+<!-- 管理员面板 -->
+<div class="modal-bg" id="admin-modal">
+  <div class="sheet">
+    <h3>⚙️ 管理员设置</h3>
+    <div style="font-size:11px;color:var(--dim);margin-bottom:14px;line-height:1.6">
+      点击 emoji 框可直接输入或从手机表情键盘粘贴任意 emoji
+    </div>
+    <div id="member-list"></div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:6px" onclick="addMember()">＋ 添加成员</button>
+    <div class="sheet-actions">
+      <button class="btn btn-green" onclick="saveMembers()">💾 保存名单</button>
+      <button class="btn btn-danger" onclick="doReset()">🔄 重置本周</button>
+      <button class="btn btn-ghost" onclick="closeAdmin()">取消</button>
+    </div>
+    <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--dim);margin-bottom:10px">🔐 修改管理员密码</div>
+      <div style="display:flex;gap:8px">
+        <input type="password" id="new-pw" class="field" placeholder="输入新密码" style="flex:1">
+        <button class="btn btn-ghost" onclick="changePw()">修改</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 密码弹窗 -->
+<div class="modal-bg modal-center" id="pw-modal">
+  <div class="modal-box pw-box">
+    <h3>🔐 管理员验证</h3>
+    <input type="password" class="pw-in" id="pw-in" placeholder="••••" maxlength="20">
+    <div class="pw-btns">
+      <button class="btn btn-ghost" onclick="closePw()">取消</button>
+      <button class="btn btn-accent" onclick="checkPw()">确认</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══ 配置：填入 JSONBin Master Key 开启多人同步 ══
+const JSONBIN_KEY = '$2a$10$WoxgeTJlJ61Uq4sU/YSjauFVflU7.4eS.DIvD6WPU5ZP1TiI8.yci';
+const BIN_ID_LS  = 'gt_bin_id';
+const PW_LS      = 'gt_pw';
+const STATE_LS   = 'gt_state';
+const DEFAULT_PW = '1234';
+
+const DAYS  = ['周一','周二','周三','周四','周五','周六','周日'];
+const HOURS = Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}:00`);
+
+const DEFAULT_MEMBERS = [
+  {name:'玩家1',em:'🐯'},{name:'玩家2',em:'🦊'},
+  {name:'玩家3',em:'🐼'},{name:'玩家4',em:'🐸'},
+  {name:'玩家5',em:'🦁'},{name:'玩家6',em:'🐺'},
+  {name:'玩家7',em:'🐻'},{name:'玩家8',em:'🐨'},
+  {name:'玩家9',em:'🦝'},{name:'玩家10',em:'🐮'},
+];
+
+let state   = {members:[],schedule:{}};
+let curUser = null, curMode = 'free', curView = 'schedule';
+let binId   = localStorage.getItem(BIN_ID_LS)||null;
+let syncT   = null;
+
+// ── 周 key ──
+function weekKey(){
+  const d=new Date(),day=d.getDay()||7;
+  const m=new Date(d);m.setDate(d.getDate()-day+1);
+  return `${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}-${String(m.getDate()).padStart(2,'0')}`;
+}
+function weekLabel(){
+  const wk=weekKey(),d=new Date(wk),e=new Date(d);
+  e.setDate(d.getDate()+6);
+  const f=x=>`${x.getMonth()+1}/${x.getDate()}`;
+  document.getElementById('wk-label').textContent=`本周 ${f(d)} – ${f(e)}`;
+}
+
+// ── 云同步 ──
+async function load(){
+  if(!binId||JSONBIN_KEY.includes('PLACEHOLDER')){
+    const ls=localStorage.getItem(STATE_LS);
+    state=ls?JSON.parse(ls):{members:DEFAULT_MEMBERS.slice(),schedule:{}};
+    return;
+  }
+  try{
+    const r=await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`,{headers:{'X-Master-Key':JSONBIN_KEY}});
+    if(!r.ok)throw 0;
+    state=(await r.json()).record;
+  }catch{
+    const ls=localStorage.getItem(STATE_LS);
+    state=ls?JSON.parse(ls):{members:DEFAULT_MEMBERS.slice(),schedule:{}};
+    toast('⚠️ 离线模式，数据暂存本地');
+  }
+}
+async function save(){
+  localStorage.setItem(STATE_LS,JSON.stringify(state));
+  if(!binId||JSONBIN_KEY.includes('PLACEHOLDER'))return;
+  clearTimeout(syncT);
+  syncT=setTimeout(async()=>{
+    try{
+      await fetch(`https://api.jsonbin.io/v3/b/${binId}`,{
+        method:'PUT',
+        headers:{'Content-Type':'application/json','X-Master-Key':JSONBIN_KEY},
+        body:JSON.stringify(state)
+      });
+    }catch{}
+  },600);
+}
+async function createBin(){
+  if(JSONBIN_KEY.includes('PLACEHOLDER'))return null;
+  try{
+    const r=await fetch('https://api.jsonbin.io/v3/b',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Master-Key':JSONBIN_KEY,'X-Bin-Name':'gametable','X-Bin-Private':'false'},
+      body:JSON.stringify(state)
+    });
+    return (await r.json()).metadata?.id||null;
+  }catch{return null;}
+}
+function startPoll(){
+  if(!binId||JSONBIN_KEY.includes('PLACEHOLDER'))return;
+  setInterval(async()=>{
+    const prev=JSON.stringify(state.schedule);
+    await load();
+    if(JSON.stringify(state.schedule)!==prev&&curUser){
+      if(curView==='schedule')renderGrid();
+      else renderStats();
+    }
+  },30000);
+}
+
+// ── 选人 ──
+function renderSelect(){
+  const g=document.getElementById('player-grid');
+  g.innerHTML='';
+  (state.members||[]).forEach(m=>{
+    const b=document.createElement('button');
+    b.className='player-btn';
+    b.innerHTML=`<span class="p-em">${m.em}</span><span class="p-name">${m.name}</span>`;
+    b.onclick=()=>enterUser(m);
+    g.appendChild(b);
+  });
+}
+function enterUser(m){
+  curUser=m;
+  document.getElementById('select-screen').style.display='none';
+  document.getElementById('schedule-view').style.cssText='display:flex;flex-direction:column;flex:1;overflow:hidden';
+  document.getElementById('view-toggle').style.display='';
+  document.getElementById('btn-switch').style.display='';
+  document.getElementById('user-bar').style.display='flex';
+  document.getElementById('legend-bar').style.display='flex';
+  document.getElementById('cur-em').textContent=m.em;
+  document.getElementById('cur-name').textContent=m.name;
+  curView='schedule';
+  document.querySelectorAll('.vt-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderLegend();
+  renderGrid();
+}
+function goSelect(){
+  curUser=null;
+  document.getElementById('select-screen').style.display='flex';
+  document.getElementById('schedule-view').style.display='none';
+  document.getElementById('stats-view').style.display='none';
+  document.getElementById('view-toggle').style.display='none';
+  document.getElementById('btn-switch').style.display='none';
+  renderSelect();
+}
+
+// ── 图例 ──
+function renderLegend(){
+  const b=document.getElementById('legend-bar');
+  b.innerHTML='';
+  (state.members||[]).forEach(m=>{
+    const d=document.createElement('div');
+    d.className='leg-item';
+    d.innerHTML=`<span class="leg-em">${m.em}</span><span>${m.name}</span>`;
+    b.appendChild(d);
+  });
+}
+
+// ── 表格 ──
+function renderGrid(){
+  const wk=weekKey();
+  const sched=(state.schedule||{})[wk]||{};
+  const head=document.getElementById('grid-head');
+  head.innerHTML='';
+  const hr=document.createElement('tr');
+  const th0=document.createElement('th');th0.textContent='时间';hr.appendChild(th0);
+  DAYS.forEach((d,i)=>{
+    const th=document.createElement('th');th.textContent=d;
+    if(i>=5)th.className='wknd';hr.appendChild(th);
+  });
+  head.appendChild(hr);
+
+  const body=document.getElementById('grid-body');
+  body.innerHTML='';
+  HOURS.forEach((h,hi)=>{
+    const tr=document.createElement('tr');
+    const rth=document.createElement('th');rth.textContent=h;tr.appendChild(rth);
+    DAYS.forEach((_,di)=>{
+      const td=document.createElement('td');
+      const key=`${di}_${hi}`;
+      fillTd(td,sched[key]||{},di,hi,key);
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+
+function fillTd(td,cell,di,hi,key){
+  td.innerHTML='';
+  const inner=document.createElement('div');
+  inner.className='cell-inner';
+  (state.members||[]).forEach(m=>{
+    if(cell[m.name]){
+      const s=document.createElement('span');
+      s.className='em'+(cell[m.name]==='maybe'?' maybe':'');
+      s.textContent=m.em;
+      s.title=m.name+(cell[m.name]==='maybe'?'（不确定）':'');
+      inner.appendChild(s);
+    }
+  });
+  td.appendChild(inner);
+  td.onclick=()=>tapCell(di,hi,key,td);
+}
+
+// ══ 新点击逻辑：点一下=当前状态，再点相同状态=取消 ══
+function tapCell(di,hi,key,td){
+  if(!curUser)return;
+  const wk=weekKey();
+  if(!state.schedule)state.schedule={};
+  if(!state.schedule[wk])state.schedule[wk]={};
+  const cell=state.schedule[wk][key]||{};
+  const cur=cell[curUser.name];
+
+  if(cur===curMode){
+    // 再次点击相同模式 → 取消
+    delete cell[curUser.name];
+  } else {
+    // 没有或不同状态 → 设置为当前模式
+    cell[curUser.name]=curMode;
+  }
+
+  if(Object.keys(cell).length===0) delete state.schedule[wk][key];
+  else state.schedule[wk][key]=cell;
+
+  const c2=(state.schedule[wk]||{})[key]||{};
+  fillTd(td,c2,di,hi,key);
+  save();
+}
+
+function setMode(m){
+  curMode=m;
+  document.getElementById('btn-free').className='mode-btn'+(m==='free'?' m-free':'');
+  document.getElementById('btn-maybe').className='mode-btn'+(m==='maybe'?' m-maybe':'');
+}
+
+// ── 视图切换 ──
+function switchView(v){
+  curView=v;
+  document.querySelectorAll('.vt-btn').forEach((b,i)=>
+    b.classList.toggle('active',(v==='schedule'&&i===0)||(v==='stats'&&i===1)));
+  if(v==='schedule'){
+    document.getElementById('schedule-view').style.cssText='display:flex;flex-direction:column;flex:1;overflow:hidden';
+    document.getElementById('stats-view').style.display='none';
+    document.getElementById('user-bar').style.display='flex';
+    document.getElementById('legend-bar').style.display='flex';
+  } else {
+    document.getElementById('schedule-view').style.display='none';
+    document.getElementById('stats-view').style.display='block';
+    document.getElementById('user-bar').style.display='none';
+    document.getElementById('legend-bar').style.display='none';
+    renderStats();
+  }
+}
+
+// ── 统计 ──
+function renderStats(){
+  const wk=weekKey();
+  const sched=(state.schedule||{})[wk]||{};
+  const members=state.members||[];
+  const el=document.getElementById('stats-view');
+
+  const counts={};
+  HOURS.forEach((_,hi)=>DAYS.forEach((_,di)=>{
+    const key=`${di}_${hi}`;
+    const cell=sched[key]||{};
+    let free=0,maybe=0;
+    members.forEach(m=>{if(cell[m.name]==='free')free++;else if(cell[m.name]==='maybe')maybe++;});
+    counts[key]={free,maybe,total:free+maybe,cell};
+  }));
+
+  const maxFree=Math.max(1,...Object.values(counts).map(c=>c.free));
+
+  // 热力图
+  let html=`<div class="sec-title">🔥 热力图</div>
+  <div class="heat-wrap"><table class="heat-tbl"><thead><tr><th class="rh">时间</th>`;
+  DAYS.forEach((d,i)=>html+=`<th style="${i>=5?'color:#f87171':''}">${d}</th>`);
+  html+='</tr></thead><tbody>';
+  HOURS.forEach((h,hi)=>{
+    html+=`<tr><th class="rh">${h}</th>`;
+    DAYS.forEach((_,di)=>{
+      const {free}=counts[`${di}_${hi}`];
+      const frac=free/maxFree;
+      const bg=free===0?'transparent':`rgba(52,217,123,${0.08+frac*0.78})`;
+      const fc=free===0?'rgba(107,122,153,.3)':frac>0.5?'#fff':'#86efac';
+      html+=`<td class="hcell" style="background:${bg};color:${fc}">${free||''}</td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table></div>';
+
+  // 排行榜
+  const slots=[];
+  HOURS.forEach((h,hi)=>DAYS.forEach((day,di)=>{
+    const key=`${di}_${hi}`;
+    const {free,maybe,total,cell}=counts[key];
+    if(total>0){
+      const ems=members.filter(m=>cell[m.name]).map(m=>m.em);
+      slots.push({day,h,free,maybe,total,ems});
+    }
+  }));
+  slots.sort((a,b)=>b.free-a.free||b.total-a.total);
+
+  html+=`<div class="sec-title" style="margin-top:24px">🏆 黄金时段排行</div>`;
+  if(!slots.length){
+    html+=`<div style="text-align:center;color:var(--dim);padding:36px 0;font-size:13px">
+      还没有人填写空闲时间<br><span style="font-size:11px;margin-top:6px;display:block">快去「排班」tab 填写吧</span>
+    </div>`;
+  } else {
+    html+='<div class="rank-list">';
+    slots.slice(0,8).forEach(({day,h,free,maybe,total,ems},i)=>{
+      const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
+      const nc=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+      const top=i===0?' top1':'';
+      html+=`<div class="rank-card${top}">
+        <div class="rank-num ${nc}">${medal}</div>
+        <div class="rank-info">
+          <div class="rank-time">${day} &nbsp;${h}</div>
+          <div class="rank-sub">✅ ${free} 人有空${maybe?` &nbsp;⚡ ${maybe} 人不确定`:''}</div>
+        </div>
+        <div class="rank-right">
+          ${ems.map(e=>`<span class="rank-em">${e}</span>`).join('')}
+          <span class="rank-n">×${total}</span>
+        </div>
+      </div>`;
+    });
+    html+='</div>';
+  }
+  el.innerHTML=html;
+}
+
+// ── 管理员 ──
+function openPw(){
+  document.getElementById('pw-modal').classList.add('open');
+  document.getElementById('pw-in').value='';
+  setTimeout(()=>document.getElementById('pw-in').focus(),150);
+}
+function closePw(){document.getElementById('pw-modal').classList.remove('open')}
+function checkPw(){
+  const pw=document.getElementById('pw-in').value;
+  const ok=localStorage.getItem(PW_LS)||DEFAULT_PW;
+  if(pw===ok){closePw();openAdmin();}
+  else{toast('❌ 密码错误');document.getElementById('pw-in').value='';}
+}
+function openAdmin(){renderMemberList();document.getElementById('admin-modal').classList.add('open')}
+function closeAdmin(){document.getElementById('admin-modal').classList.remove('open')}
+
+function renderMemberList(){
+  const list=document.getElementById('member-list');
+  list.innerHTML='';
+  (state.members||[]).forEach((m,i)=>{
+    const row=document.createElement('div');row.className='sheet-row';
+
+    // emoji 输入框 — 直接输入或粘贴
+    const wrap=document.createElement('div');wrap.className='em-input-wrap';
+    const disp=document.createElement('div');disp.className='em-display';disp.textContent=m.em;
+    const inp=document.createElement('input');
+    inp.className='em-real-input';inp.type='text';
+    inp.value=m.em;inp.dataset.emidx=i;
+    inp.setAttribute('inputmode','text');
+    inp.addEventListener('input',function(){
+      // 取最后输入的 emoji（可能多字符组合）
+      const val=this.value;
+      if(!val)return;
+      // 提取 emoji：取最后一个 grapheme cluster
+      const segs=[...new Intl.Segmenter('und',{granularity:'grapheme'}).segment(val)];
+      const last=segs[segs.length-1]?.segment||val;
+      state.members[i].em=last;
+      disp.textContent=last;
+      this.value=last;
+    });
+    inp.addEventListener('focus',function(){this.select();});
+    wrap.appendChild(disp);wrap.appendChild(inp);
+
+    const hint=document.createElement('span');hint.className='em-hint';hint.textContent='点击输入';
+    wrap.appendChild(hint);
+
+    const nameInp=document.createElement('input');
+    nameInp.className='field';nameInp.value=m.name;nameInp.dataset.idx=i;nameInp.placeholder='成员昵称';
+
+    const del=document.createElement('button');
+    del.className='del-x';del.textContent='×';
+    del.onclick=()=>{
+      if(state.members.length<=1){toast('至少保留一名成员');return;}
+      state.members.splice(i,1);renderMemberList();
+    };
+    row.append(wrap,nameInp,del);
+    list.appendChild(row);
+  });
+}
+
+function addMember(){
+  const defaults=['🎮','🕹️','⚔️','🛸','🔥','💎','🌙','⭐','🍀','🌈'];
+  state.members.push({name:`玩家${state.members.length+1}`,em:defaults[state.members.length%defaults.length]});
+  renderMemberList();
+}
+function saveMembers(){
+  document.querySelectorAll('#member-list .field').forEach((inp,i)=>{
+    if(state.members[i])state.members[i].name=inp.value.trim()||`玩家${i+1}`;
+  });
+  save();closeAdmin();renderSelect();renderLegend();
+  if(curUser)renderGrid();
+  toast('✅ 名单已保存');
+}
+function doReset(){
+  if(!confirm('确定重置本周所有填写？此操作不可撤销。'))return;
+  // 彻底清空所有周数据
+  state.schedule = {};
+  // 直接写 localStorage，绕过防抖
+  localStorage.setItem(STATE_LS, JSON.stringify(state));
+  // 同步云端
+  if(binId && !JSONBIN_KEY.includes('PLACEHOLDER')){
+    fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
+      method:'PUT',
+      headers:{'Content-Type':'application/json','X-Master-Key':JSONBIN_KEY},
+      body:JSON.stringify(state)
+    }).catch(()=>{});
+  }
+  closeAdmin();
+  if(curUser) renderGrid();
+  toast('🔄 数据已清空');
+}
+function changePw(){
+  const np=document.getElementById('new-pw').value.trim();
+  if(!np){toast('请输入新密码');return;}
+  localStorage.setItem(PW_LS,np);
+  document.getElementById('new-pw').value='';
+  toast('🔐 密码已修改');
+}
+
+// ── Toast ──
+let toastT;
+function toast(msg){
+  const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2400);
+}
+
+// ── 关闭弹窗 ──
+['admin-modal','pw-modal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{
+    if(e.target.id===id)document.getElementById(id).classList.remove('open');
+  });
+});
+document.getElementById('pw-in').addEventListener('keydown',e=>{if(e.key==='Enter')checkPw();});
+
+// ── 启动 ──
+(async()=>{
+  weekLabel();
+  await load();
+  if(!state.members||!state.members.length)state.members=DEFAULT_MEMBERS.slice();
+  if(!state.schedule)state.schedule={};
+  renderSelect();
+  if(!binId&&!JSONBIN_KEY.includes('PLACEHOLDER')){
+    binId=await createBin();
+    if(binId)localStorage.setItem(BIN_ID_LS,binId);
+  }
+  startPoll();
+})();
+</script>
+</body>
+</html>
